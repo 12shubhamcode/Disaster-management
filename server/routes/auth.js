@@ -24,7 +24,7 @@ router.post("/register", async (req, res) => {
       name,
       email,
       password: hashed,
-      role: "user", // ALWAYS a normal user
+      role: req.body.role || "user", // default user, allow admin if passed
     });
 
     res.json({ message: "User registered successfully" });

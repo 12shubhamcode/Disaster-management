@@ -5,6 +5,7 @@ export default function AdminDashboard() {
   const [reports, setReports] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [newAlert, setNewAlert] = useState({ title: "", description: "" });
+  const [selectedReportId, setSelectedReportId] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState({ alerts: true, reports: true });
   const [error, setError] = useState({ alerts: null, reports: null });
@@ -31,14 +32,16 @@ export default function AdminDashboard() {
     e.preventDefault();
     setMessage("");
     try {
-      await API.post("/alerts", newAlert);
+      await API.post("/alerts", { ...newAlert, reportId: selectedReportId || undefined });
       setMessage("Alert Posted!");
       setNewAlert({ title: "", description: "" });
+      setSelectedReportId("");
 
       const updated = await API.get("/alerts");
       setAlerts(updated.data);
-    } catch {
-      setMessage("Failed to post alert");
+    } catch (err) {
+      console.error("Add alert error:", err);
+      setMessage("Failed to post alert: " + (err.response?.data?.message || err.message));
     }
   }
 
@@ -91,6 +94,18 @@ export default function AdminDashboard() {
             className="border rounded p-2"
             required
           />
+          <select
+            value={selectedReportId}
+            onChange={(e) => setSelectedReportId(e.target.value)}
+            className="border rounded p-2"
+          >
+            <option value="">-- Select Report (optional) --</option>
+            {reports.map((r) => (
+              <option key={r._id} value={r._id}>
+                {r.type} — {r.description}
+              </option>
+            ))}
+          </select>
           <button
             className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded disabled:opacity-50"
             disabled={loading.alerts}

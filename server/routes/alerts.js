@@ -18,7 +18,11 @@ router.post("/", auth, async (req, res) => {
   try {
     if (req.user.role !== "admin")
       return res.status(403).json({ message: "Forbidden" });
-    const alert = await Alert.create(req.body);
+    const { title, description, reportId } = req.body;
+    if (!title || !description) {
+      return res.status(400).json({ message: "Title and description are required" });
+    }
+    const alert = await Alert.create({ title, description, reportId });
     res.json(alert);
   } catch (err) {
     res.status(500).json({ message: "Failed to create alert" });

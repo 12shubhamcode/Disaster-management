@@ -6,6 +6,7 @@ export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState("user");
   const [err, setErr] = useState(null);
   const navigate = useNavigate();
 
@@ -13,7 +14,7 @@ export default function Register() {
     e.preventDefault();
     setErr(null);
     try {
-      await API.post("/auth/register", { name, email, password });
+      await API.post("/auth/register", { name, email, password, role });
       navigate("/login");
     } catch (e) {
       setErr(
@@ -75,6 +76,21 @@ export default function Register() {
               className="w-full p-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 transition"
               required
             />
+          </div>
+
+          {/* Role Field */}
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Role
+            </label>
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              className="w-full p-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 transition"
+            >
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
           </div>
 
           {/* Error Message */}
